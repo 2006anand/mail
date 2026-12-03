@@ -4,7 +4,9 @@
 >
 > **Turn cluttered student emails into clear, actionable tasks in seconds — privately inside your browser, with zero external AI servers.**
 
-[Core Motto](#-core-motto--mission) · [Why MailTask](#-what-makes-mailtask-unique) · [How It Works](#-how-it-works) · [Features](#-key-features) · [Architecture](#-project-structure) · [Getting Started](#-getting-started) · [Gmail Setup](#-optional-direct-gmail-fetch) · [Deployment](#-deploying-to-vercel)
+🌐 **Live Demo:** https://mail-beta-topaz.vercel.app/
+
+[Core Motto](#-core-motto--mission) · [Why MailTask](#-what-makes-mailtask-unique) · [How It Works](#-how-it-works) · [Features](#-key-features) · [Architecture](#-project-structure) · [Getting Started](#-getting-started) · [Gmail Setup](#-optional-direct-gmail-fetch) · [Live Deployment](#-live-deployment--vercel-setup)
 
 ---
 
@@ -176,7 +178,7 @@ To enable one-click **Continue with Google** under **Convert Email → Fetch fro
 3. Configure the **OAuth consent screen** (*External*) and add your Gmail address under **Test users**.
 4. Under **Credentials**, create an **OAuth client ID** (*Web application*) and add your app URLs under **Authorized JavaScript origins**:
    - `http://localhost:5173` (local development)
-   - `https://your-app.vercel.app` (deployed Vercel URL)
+   - `https://mail-beta-topaz.vercel.app` (live production deployment)
 5. Add your Client ID to `.env` (or paste it in **Settings → Gmail Integration**):
 
 ```env
@@ -196,11 +198,13 @@ Restart `npm run dev` if you edit `.env`.
 
 ---
 
-## ☁️ Deploying to Vercel
+## ☁️ Live Deployment & Vercel Setup
+
+- **Live App:** https://mail-beta-topaz.vercel.app/
 
 [vercel.json](vercel.json) is pre-configured for Vite static deployment:
 
 1. Import this repository in [Vercel](https://vercel.com/).
 2. Keep the default settings (**Framework Preset:** Vite, **Build Command:** `npm run build`, **Output Directory:** `dist`).
-3. *(Optional)* Add `VITE_GOOGLE_CLIENT_ID` in **Project Settings → Environment Variables** and authorize your Vercel domain in Google Cloud Console.
+3. *(Optional)* Add `VITE_GOOGLE_CLIENT_ID` in **Project Settings → Environment Variables** and authorize `https://mail-beta-topaz.vercel.app` in Google Cloud Console.
 4. Click **Deploy**.
