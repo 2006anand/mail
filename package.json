@@ -1,0 +1,24 @@
+{
+  "name": "mailtask",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MailTask - Email to Task Converter. Your Emails. Your Tasks. Your Deadlines.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "chrono-node": "^2.7.7",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
