@@ -1,70 +1,97 @@
 # MailTask — Email to Task Converter
 
-**Your Emails. Your Tasks. Your Deadlines.**
+> **Motto:** *Your Emails. Your Tasks. Your Deadlines.*
+>
+> **Turn cluttered student emails into clear, actionable tasks in seconds — privately inside your browser, with zero external AI servers.**
 
-MailTask is a student productivity web application that turns messy academic and campus emails into clear, organized, actionable tasks and deadlines—entirely inside your browser.
-
----
-
-## Why MailTask Exists
-
-Students receive dozens of emails every week covering:
-- Assignments, lab practicals, quizzes, and exam schedules
-- Internship openings, resume deadlines, and campus placement drives
-- Hackathons, technical workshops, seminars, and student club meetings
-
-Critical instructions and submission dates often get buried in multi-paragraph announcements. MailTask lets you paste an email (or connect your Gmail inbox via read-only Google Sign-In) and immediately pull out what you need to do, when it is due, how urgent it is, and which category it belongs to.
+[Core Motto](#-core-motto--mission) · [Why MailTask](#-what-makes-mailtask-unique) · [How It Works](#-how-it-works) · [Features](#-key-features) · [Architecture](#-project-structure) · [Getting Started](#-getting-started) · [Gmail Setup](#-optional-direct-gmail-fetch) · [Deployment](#-deploying-to-vercel)
 
 ---
 
-## What Makes MailTask Unique
+## 🎯 Core Motto & Mission
 
-1. **100% Local Extraction — Zero AI/LLM APIs Required**
-   - Unlike tools that send your private emails to external LLM servers, MailTask parses everything locally in your browser using deterministic JavaScript rules, regular expressions, sentence/context segmentation, and [`chrono-node`](https://github.com/wanasit/chrono) natural-language date parsing.
-   - No API keys, no usage billing, and no backend database are required.
+**Never miss a deadline buried in an email again.**
 
-2. **Smart Multi-Task & Context-Aware Parsing**
-   - Extracts multiple tasks and distinct deadlines from a single announcement email instead of assigning one date to everything.
-   - Splits compound instructions (e.g., *"complete the DBMS assignment and upload it"* → **Complete DBMS Assignment** and **Upload DBMS Assignment**).
-   - Resolves follow-up sentences across paragraphs (e.g., *"The project review meeting will be conducted on 10 December 2026. All teams must attend."* → **Attend Project Review Meeting** due **10 Dec 2026**).
-   - Filters out purely informational announcements and quoted reply chains (`>` / `On ... wrote:`), and warns you when a date is invalid or vague (like `TBD` or `Feb 30`).
+Students constantly receive dense, multi-paragraph emails about assignments, lab submissions, exams, internships, placement drives, hackathons, workshops, and club activities. Important dates and required actions sit hidden inside greetings, schedules, and side notes.
 
-3. **Review Before Saving**
-   - Extracted suggestions always open in an editable preview first. You can tweak titles, descriptions, deadlines, categories, or priorities, delete false positives, or add manual tasks before clicking **Confirm & Save All**.
-
-4. **Optional Direct Gmail Fetch (Read-Only Browser OAuth)**
-   - Paste emails manually offline, or connect your Gmail account directly in the browser using Google Identity Services (`gmail.readonly` scope) to search, paginate, and batch-scan multiple inbox emails at once.
-
-5. **Calm, Apple-Inspired Interface**
-   - Built around generous whitespace, SF-inspired system typography, Reminders-style task rows, frosted-glass navigation, and responsive desktop + mobile layouts without visual clutter.
+MailTask's mission is **instant clarity without sacrificing privacy**:
+1. **Zero Friction:** Paste any email—or fetch directly from your Gmail inbox—and get structured tasks in one click.
+2. **Zero Surveillance:** All parsing, date recognition, priority detection, and categorization happen **100% locally in your browser** without sending your emails to any external LLM or backend database.
+3. **Human-in-the-Loop Control:** Nothing is saved behind your back; you always review, edit, and confirm extracted tasks before they enter your schedule.
 
 ---
 
-## Key Features
+## ✨ What Makes MailTask Unique
 
-- **Overview Dashboard:** Personalized greeting, live counts (`Total`, `Pending`, `Completed`, `Overdue`), today's completion progress bar, overdue alerts, upcoming deadlines ordered by nearest date, and recent activity. Starts clean with zero fake placeholder tasks.
-- **Email-to-Task Converter:**
-  - **Paste Email** mode with optional subject/sender fields, built-in sample emails (Academic Assignment, Internship Opportunity, Workshop Registration, Multi-Task Announcement), and instant analysis.
-  - **Fetch from Gmail** mode with preset filters (`Recent Inbox`, `Unread`, `Assignments & Exams`, `Internships & Placements`, `Workshops & Events`), search queries, **Load More** pagination, email text inspection, and **Scan All / Scan Selected** batch extraction.
-- **Task Management & Reminders:** Create tasks manually, edit details, mark complete/reopen, delete with confirmation, search by title, filter by category/priority/status/timeframe (`All`, `Pending`, `Today's Tasks`, `Overdue`, `Upcoming`, `Completed`), and sort by nearest deadline, newest, or priority.
-- **Automatic Deadline Alerts:** Dynamic in-app badges for `Overdue`, `Due Today`, `Due Tomorrow`, and `Due in 3 Days` calculated against your local browser calendar date.
-- **Category Organization:** Automatic keyword classification into `Academics`, `Placements`, `Internships`, `Events`, `Clubs`, and `Others`.
-- **Local Storage & JSON Backups:** Persistent browser `localStorage` with schema validation, customizable date formats (`5 Dec 2026`, `Dec 5, 2026`, `05/12/2026`, `12/05/2026`, `2026-12-05`), surface tone (`Pure White` / `Warm Off-White`), JSON export/import (merge or replace), and confirmed data reset.
+| Capability | Typical Cloud/AI Task Apps | **MailTask** |
+| :--- | :--- | :--- |
+| **Where emails are processed** | Sent to external backend & LLM APIs | **100% local in your browser** (JavaScript + `chrono-node`) |
+| **API keys or subscription** | Required (OpenAI / Gemini / backend auth) | **None required** to paste & extract emails |
+| **Multi-task emails** | Often merges into one generic summary | **Extracts multiple tasks**, each matched to its own deadline |
+| **Compound instructions** | Often misses second action | Splits compound actions (e.g., *"complete and upload"* → 2 tasks) |
+| **Auto-saving risk** | Creates noisy false-positive tasks | **Editable preview first** — you approve what gets saved |
+| **Gmail integration** | Full account access via remote servers | **Optional read-only OAuth** (`gmail.readonly`) directly in browser |
 
 ---
 
-## Tech Stack
+## ⚙️ How It Works
+
+```text
+  [1. Paste Email or Fetch Gmail]
+                 │
+                 ▼
+  [2. Local Browser Extraction Engine]
+     ├─ emailParser.js      → Cleans greetings, signatures & quoted replies
+     ├─ taskExtractor.js    → Detects action verbs & inherits paragraph context
+     ├─ dateExtractor.js    → Parses dates via chrono-node (warns on invalid/TBD dates)
+     ├─ priorityDetector.js → Scores High / Medium / Low from urgency cues
+     └─ categoryDetector.js → Classifies Academics, Placements, Internships, Events, Clubs
+                 │
+                 ▼
+  [3. Review Extracted Tasks Preview]
+     └─ Edit title, deadline, category, or priority → Confirm & Save to Local Storage
+```
+
+---
+
+## 🧩 Key Features
+
+### 1. Overview Dashboard
+- Personalized greeting, current date, and dynamic productivity summary.
+- Clean typography-driven metrics (**Total**, **Pending**, **Completed**, **Overdue**) calculated live from `localStorage`.
+- **Today's Overview** progress bar comparing completed vs. pending tasks due today.
+- **Upcoming Deadlines** ordered by nearest date and **Recent Activity** feed (starts clean with zero fake placeholder tasks).
+
+### 2. Email-to-Task Converter
+- **Paste Email Mode:** Optional subject/sender fields, large distraction-free text area, 4 built-in sample emails (*Academic Assignment*, *Internship Opportunity*, *Workshop Registration*, *Multi-Task Announcement*), and local analysis.
+- **Fetch from Gmail Mode (Optional):** Connect via Google Identity Services (`gmail.readonly`), filter with one-click presets (`Recent Inbox`, `Unread`, `Assignments & Exams`, `Internships & Placements`, `Workshops & Events`), search queries, **Load More** pagination, decoded plain-text inspection, and **Scan All / Scan Selected** batch extraction.
+- **Extraction Preview:** Edit, delete, or add manual suggestions before saving.
+
+### 3. Task Management & In-App Reminders
+- Apple Reminders–inspired task rows with tactile completion toggles, inline metadata, edit modal, and delete confirmation.
+- Filter by **All**, **Pending**, **Today's Tasks**, **Overdue**, **Upcoming**, or **Completed**.
+- Search by title and filter/sort by **Category**, **Priority**, **Status**, **Nearest Deadline**, **Newest**, or **Highest Priority**.
+- Automatic calendar-aware deadline alerts: `Overdue`, `Due Today`, `Due Tomorrow`, and `Due in 3 Days`.
+
+### 4. Categories, Preferences & Backups
+- Dedicated **Categories** view across `Academics`, `Placements`, `Internships`, `Events`, `Clubs`, and `Others`.
+- Customizable display name, date format (`5 Dec 2026`, `Dec 5, 2026`, `05/12/2026`, `12/05/2026`, `2026-12-05`), and surface tone (`Pure White` / `Warm Off-White`).
+- Schema-validated **JSON Export / Import** (merge or replace) and confirmed **Clear All Data**.
+
+---
+
+## 🛠 Tech Stack
 
 - **Frontend:** React 18, Vite 5, HTML5, CSS3
 - **Icons:** Lucide React
-- **Date Parsing:** `chrono-node`
+- **Date Extraction:** `chrono-node`
 - **Persistence:** Browser `localStorage`
-- **Gmail Integration (Optional):** Google Identity Services (OAuth 2.0) + Gmail REST API (`gmail.readonly`)
+- **Optional Gmail Fetch:** Google Identity Services (OAuth 2.0) + Gmail REST API (`gmail.readonly`)
 - **Testing:** Vitest
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 ├── index.html
@@ -114,67 +141,66 @@ Critical instructions and submission dates often get buried in multi-paragraph a
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
-
 - Node.js 18+ and npm
 
-### Installation & Local Development
+### Run Locally
 
 ```bash
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Start local development server (http://localhost:5173)
+# 2. Start the development server (http://localhost:5173)
 npm run dev
 
-# Run unit tests
+# 3. Run unit tests (20 tests across extraction, Gmail MIME, and storage)
 npm test
 
-# Build for production
+# 4. Create a production build
 npm run build
 
-# Preview production build
+# 5. Preview the production build locally
 npm run preview
 ```
 
 ---
 
-## Optional: Setting Up Direct Gmail Fetch
+## 📬 Optional: Direct Gmail Fetch
 
-If you want one-click **Continue with Google** inside **Convert Email → Fetch from Gmail**:
+To enable one-click **Continue with Google** under **Convert Email → Fetch from Gmail**:
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
 2. Enable the **Gmail API** (*APIs & Services → Library → Gmail API*).
 3. Configure the **OAuth consent screen** (*External*) and add your Gmail address under **Test users**.
-4. Create an **OAuth client ID** (*Web application*) and add your app origin under **Authorized JavaScript origins**:
-   - `http://localhost:5173` (for local development)
-   - Your deployed Vercel URL (for production)
-5. Copy your Client ID into `.env`:
+4. Under **Credentials**, create an **OAuth client ID** (*Web application*) and add your app URLs under **Authorized JavaScript origins**:
+   - `http://localhost:5173` (local development)
+   - `https://your-app.vercel.app` (deployed Vercel URL)
+5. Add your Client ID to `.env` (or paste it in **Settings → Gmail Integration**):
 
 ```env
 VITE_GOOGLE_CLIENT_ID=your-client-id-here.apps.googleusercontent.com
 ```
 
-Restart `npm run dev` after editing `.env` (or paste the Client ID directly under **Settings → Gmail Integration**).
+Restart `npm run dev` if you edit `.env`.
 
 ---
 
-## Privacy & Security
+## 🔒 Privacy & Security
 
-- **Local Processing:** All task extraction, priority scoring, categorization, and date parsing execute strictly in the browser.
-- **Read-Only Gmail Scope:** When Gmail Fetch is used, MailTask requests only `gmail.readonly` via Google OAuth and never modifies or deletes emails.
-- **No Raw HTML Execution:** Fetched HTML email bodies are converted to plain text safely before parsing and are never rendered as live HTML.
-- **Validated Storage:** Imported JSON files and `localStorage` records are validated before loading to prevent crashes from malformed data.
+- **Local Email Analysis:** Pasted emails never leave your browser.
+- **Read-Only Gmail Scope:** Gmail Fetch uses `gmail.readonly` only and never sends, modifies, or deletes messages.
+- **Safe Plain-Text Parsing:** HTML email bodies are converted to plain text without rendering or executing HTML/scripts.
+- **Input & Storage Validation:** `localStorage` payloads and imported JSON backups are validated before loading.
 
 ---
 
-## Deploying to Vercel
+## ☁️ Deploying to Vercel
 
-`vercel.json` is pre-configured for Vite static deployment:
+[vercel.json](vercel.json) is pre-configured for Vite static deployment:
 
-1. Push the repository to GitHub, GitLab, or Bitbucket.
-2. Import the project in Vercel (**Framework Preset:** Vite, **Build Command:** `npm run build`, **Output Directory:** `dist`).
-3. *(Optional)* If using Gmail Fetch in production, add `VITE_GOOGLE_CLIENT_ID` under **Project Settings → Environment Variables** and add your Vercel domain to your Google OAuth Client's **Authorized JavaScript origins**.
-4. Deploy.
+1. Import this repository in [Vercel](https://vercel.com/).
+2. Keep the default settings (**Framework Preset:** Vite, **Build Command:** `npm run build`, **Output Directory:** `dist`).
+3. *(Optional)* Add `VITE_GOOGLE_CLIENT_ID` in **Project Settings → Environment Variables** and authorize your Vercel domain in Google Cloud Console.
+4. Click **Deploy**.
