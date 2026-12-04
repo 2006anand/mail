@@ -62,16 +62,17 @@ MailTask's mission is **instant clarity without sacrificing privacy or needing a
 - Personalized greeting, current date, and dynamic productivity summary.
 - Clean typography-driven metrics (**Total**, **Pending**, **Completed**, **Overdue**) calculated live from `localStorage`.
 - **Today's Overview** progress bar comparing completed vs. pending tasks due today.
-- **Upcoming Deadlines** ordered by nearest date and **Recent Activity** feed (starts clean with zero fake tasks).
+- **Upcoming Deadlines** ordered by nearest date and **Recent Activity** feed, pre-seeded with 8 starter tasks (1–2 per category) on first load.
 
 ### 2. Student Inbox & Email-to-Task Converter
-- **Student Inbox Mode (Default):** Comes pre-loaded with 6 realistic student emails (*DBMS Assignment*, *Summer Internship*, *Technical Workshop*, *Multi-Task Hackathon Update*, *Campus Placement Drive*, *Robotics Club Meeting*) so you can test single-email extraction or **Scan All / Scan Selected** batch extraction immediately.
+- **Rotating Student Inbox (Default):** Automatically shows **5 fresh campus emails** from a 12-email pool every time you open **Convert Email** (or click **New 5 Mails**) covering Assignments, Internships, Placements, Workshops, Hackathons, Clubs, and Campus Notices, with single-email **Extract** or **Scan All / Scan Selected** batch extraction.
 - **Offline `.eml` / `.txt` Import:** Load real downloaded email files directly from your computer with RFC 2822 header & MIME parsing.
 - **Paste Email Mode:** Optional subject/sender fields, quick sample loader, and instant local analysis.
-- **Extraction Preview:** Edit, delete, or add manual suggestions before saving.
+- **Key Points Extraction Preview:** Displays extracted items as structured **Key Points** (`Requirement`, `Important`, `Info`, `Deadline`) with inline editing before saving to **Pending Tasks**.
 
-### 3. Task Management & In-App Reminders
-- Apple Reminders–inspired task rows with tactile completion toggles, inline metadata, edit modal, and delete confirmation.
+### 3. Task Management, Key Points & Detail Popup
+- Apple Reminders–inspired task rows displaying extracted **Key Points** bullet lists, tactile completion toggles, inline metadata, edit modal, and delete confirmation.
+- **Click-to-Inspect Popup:** Clicking any task opens a detailed popup modal showing Key Points, full context, deadline alerts, source email subject, and created/updated timestamps with live status toggling.
 - Filter by **All**, **Pending**, **Today's Tasks**, **Overdue**, **Upcoming**, or **Completed**.
 - Search by title and filter/sort by **Category**, **Priority**, **Status**, **Nearest Deadline**, **Newest**, or **Highest Priority**.
 - Automatic calendar-aware deadline alerts: `Overdue`, `Due Today`, `Due Tomorrow`, and `Due in 3 Days`.
@@ -96,8 +97,15 @@ MailTask's mission is **instant clarity without sacrificing privacy or needing a
 ## 📁 Project Structure
 
 ```text
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .gitignore
+├── LICENSE
+├── README.md
 ├── index.html
 ├── package.json
+├── package-lock.json
 ├── vercel.json
 ├── vite.config.js
 ├── public/
@@ -133,6 +141,7 @@ MailTask's mission is **instant clarity without sacrificing privacy or needing a
         ├── emlParser.test.js
         ├── priorityDetector.js
         ├── sampleEmails.js
+        ├── starterTasks.js
         ├── storage.js
         ├── storage.test.js
         ├── taskExtractor.js
