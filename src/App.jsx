@@ -12,16 +12,6 @@ import {
 import { useTasks } from './hooks/useTasks.js';
 import { Sidebar } from './components/Sidebar.jsx';
 import { TaskModal, ConfirmModal } from './components/Modals.jsx';
-import {
-  createEmptyGmailSession,
-  loadGmailSession,
-  saveGmailSession,
-  clearGmailSession,
-  isValidGoogleClientId,
-  requestGmailAccessToken,
-  fetchGmailProfile,
-  fetchRecentGmailMessages,
-} from './utils/gmailClient.js';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { ConvertEmail } from './pages/ConvertEmail.jsx';
 import { TaskManagementPage } from './pages/TaskManagementPage.jsx';
@@ -44,7 +34,7 @@ export default function App() {
   } = useTasks();
 
   const [activePage, setActivePage] = useState('overview');
-  const [convertInitialMode, setConvertInitialMode] = useState('paste');
+  const [convertInitialMode, setConvertInitialMode] = useState('inbox');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Task create/edit modal state
@@ -56,87 +46,6 @@ export default function App() {
 
   // Toast feedback banner
   const [toastMessage, setToastMessage] = useState('');
-
-  // Gmail OAuth session (persisted for token lifetime ~1h so refreshes stay connected)
-  const [gmailSession, setGmailSession] = useState(() => loadGmailSession());
-
-  useEffect(() => {
-    if (gmailSession?.accessToken) {
-      saveGmailSession(gmailSession);
-    } else {
-      clearGmailSession();
-    }
-  }, [gmailSession?.accessToken, gmailSession?.emailAddress, gmailSession?.expiresAt]);
-
-  // On app startup, auto-fetch Gmail inbox if session is active (or silently renew if enabled)
-  useEffect(() => {
-    if (!settings.gmailAutoSync) return;
-    let cancelled = false;
-
-    async function startupSync() {
-      const clientId = (
-        import.meta.env?.VITE_GOOGLE_CLIENT_ID ||
-        settings.googleClientId ||
-        ''
-      ).trim();
-
-      if (gmailSession?.accessToken) {
-        if (gmailSession.messages && gmailSession.messages.length > 0) return;
-        try {
-          const { messages, nextPageToken } = await fetchRecentGmailMessages(
-            gmailSession.accessToken,
-            {
-              query: 'in:inbox',
-              maxResults: 20,
-            }
-          );
-          if (!cancelled) {
-            setGmailSession((prev) => ({
-              ...prev,
-              messages,
-              nextPageToken,
-            }));
-          }
-        } catch {
-          // Token may have been revoked externally; clear quietly
-          if (!cancelled) {
-            setGmailSession(createEmptyGmailSession());
-          }
-        }
-        return;
-      }
-
-      if (isValidGoogleClientId(clientId) && settings.gmailAddress) {
-        try {
-          const { accessToken, expiresAt } = await requestGmailAccessToken({
-            clientId,
-            loginHint: settings.gmailAddress,
-            silent: true,
-          });
-          const [profile, page] = await Promise.all([
-            fetchGmailProfile(accessToken),
-            fetchRecentGmailMessages(accessToken, { query: 'in:inbox', maxResults: 20 }),
-          ]);
-          if (!cancelled) {
-            setGmailSession({
-              accessToken,
-              emailAddress: profile.emailAddress || settings.gmailAddress,
-              expiresAt,
-              messages: page.messages,
-              nextPageToken: page.nextPageToken,
-            });
-          }
-        } catch {
-          // Silent OAuth requires an interactive click if consent/cookie isn't active; fail quietly
-        }
-      }
-    }
-
-    startupSync();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute(
@@ -186,7 +95,7 @@ export default function App() {
     if (pageId === 'convert' && options.sourceMode) {
       setConvertInitialMode(options.sourceMode);
     } else if (pageId === 'convert') {
-      setConvertInitialMode('paste');
+      setConvertInitialMode('inbox');
     }
     setActivePage(pageId);
   };
@@ -198,7 +107,6 @@ export default function App() {
           <Dashboard
             stats={stats}
             settings={settings}
-            gmailSession={gmailSession}
             onNavigate={handleNavigate}
             onNewTask={handleOpenNewTask}
             onToggleTask={toggleTaskStatus}
@@ -211,9 +119,6 @@ export default function App() {
           <ConvertEmail
             initialMode={convertInitialMode}
             settings={settings}
-            gmailSession={gmailSession}
-            onUpdateSettings={updateSettings}
-            onSetGmailSession={setGmailSession}
             onSaveTasks={addMultipleTasks}
             onNotify={notify}
             onNavigate={handleNavigate}
@@ -252,10 +157,7 @@ export default function App() {
             settings={settings}
             onUpdateSettings={updateSettings}
             onImportTasks={importTasks}
-            onResetAllData={() => {
-              resetAllData();
-              setGmailSession(createEmptyGmailSession());
-            }}
+            onResetAllData={resetAllData}
             onNotify={notify}
           />
         );
@@ -268,7 +170,7 @@ export default function App() {
     <div className="app-shell">
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={handleNavigate}
         stats={stats}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

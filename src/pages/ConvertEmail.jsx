@@ -1,24 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { EmailInput } from '../components/EmailInput.jsx';
-import { GmailFetcher } from '../components/GmailFetcher.jsx';
+import { LocalInbox } from '../components/LocalInbox.jsx';
 import { ExtractionPreview } from '../components/ExtractionPreview.jsx';
 import { extractTasksFromEmail } from '../utils/taskExtractor.js';
+import { SAMPLE_EMAILS } from '../utils/sampleEmails.js';
 
 export function ConvertEmail({
-  initialMode = 'paste',
+  initialMode = 'inbox',
   settings,
-  gmailSession,
-  onUpdateSettings,
-  onSetGmailSession,
   onSaveTasks,
   onNotify,
   onNavigate,
 }) {
-  const [sourceMode, setSourceMode] = useState(initialMode); // 'paste' | 'gmail'
-
-  useEffect(() => {
-    setSourceMode(initialMode);
-  }, [initialMode]);
+  const [sourceMode, setSourceMode] = useState(initialMode); // 'inbox' | 'paste'
+  const [inboxEmails, setInboxEmails] = useState(() => SAMPLE_EMAILS);
   const [subject, setSubject] = useState('');
   const [sender, setSender] = useState('');
   const [body, setBody] = useState('');
@@ -28,7 +23,11 @@ export function ConvertEmail({
   const [draftTasks, setDraftTasks] = useState([]);
   const [warnings, setWarnings] = useState([]);
 
-  const runExtraction = (targetSubject, targetSender, targetBody, referenceDate = new Date()) => {
+  useEffect(() => {
+    setSourceMode(initialMode);
+  }, [initialMode]);
+
+  const runExtraction = (targetSubject, targetSender, targetBody) => {
     setError('');
     setIsAnalyzing(true);
 
@@ -38,7 +37,6 @@ export function ConvertEmail({
           subject: targetSubject,
           sender: targetSender,
           body: targetBody,
-          referenceDate,
         });
 
         if (!targetSubject.trim() && result.detectedSubject) {
@@ -87,18 +85,17 @@ export function ConvertEmail({
     setWarnings([]);
   };
 
-  const handleExtractFromGmailMessage = (msg) => {
-    const nextSubject = msg.subject || '';
-    const nextSender = msg.sender || '';
-    const nextBody = msg.body || '';
+  const handleExtractFromInboxEmail = (mail) => {
+    const nextSubject = mail.subject || '';
+    const nextSender = mail.sender || '';
+    const nextBody = mail.body || '';
     setSubject(nextSubject);
     setSender(nextSender);
     setBody(nextBody);
-    const refDate = msg.internalDate ? new Date(msg.internalDate) : new Date();
-    runExtraction(nextSubject, nextSender, nextBody, refDate);
+    runExtraction(nextSubject, nextSender, nextBody);
   };
 
-  const handleExtractFromMultipleGmailMessages = (messages) => {
+  const handleExtractFromMultipleEmails = (mails) => {
     setError('');
     setIsAnalyzing(true);
 
@@ -108,13 +105,11 @@ export function ConvertEmail({
         const combinedWarnings = [];
         const seenKeys = new Set();
 
-        for (const msg of messages) {
-          const refDate = msg.internalDate ? new Date(msg.internalDate) : new Date();
+        for (const mail of mails) {
           const result = extractTasksFromEmail({
-            subject: msg.subject || '',
-            sender: msg.sender || '',
-            body: msg.body || '',
-            referenceDate: refDate,
+            subject: mail.subject || '',
+            sender: mail.sender || '',
+            body: mail.body || '',
           });
 
           for (const task of result.tasks) {
@@ -125,7 +120,7 @@ export function ConvertEmail({
           }
 
           for (const w of result.warnings) {
-            const labeled = `${msg.subject}: ${w}`;
+            const labeled = `${mail.subject}: ${w}`;
             if (!combinedWarnings.includes(labeled)) {
               combinedWarnings.push(labeled);
             }
@@ -139,8 +134,8 @@ export function ConvertEmail({
         setWarnings(combinedWarnings);
         setHasAnalyzed(true);
         onNotify(
-          `Scanned ${messages.length} ${
-            messages.length === 1 ? 'email' : 'emails'
+          `Scanned ${mails.length} ${
+            mails.length === 1 ? 'email' : 'emails'
           }: found ${combinedTasks.length} ${
             combinedTasks.length === 1 ? 'task' : 'tasks'
           }`
@@ -150,18 +145,22 @@ export function ConvertEmail({
       } finally {
         setIsAnalyzing(false);
       }
-    }, 180);
+    }, 160);
   };
 
-  const handleOpenInPasteEditor = (msg) => {
-    setSubject(msg.subject || '');
-    setSender(msg.sender || '');
-    setBody(msg.body || '');
+  const handleOpenInPasteEditor = (mail) => {
+    setSubject(mail.subject || '');
+    setSender(mail.sender || '');
+    setBody(mail.body || '');
     setSourceMode('paste');
     setError('');
     setHasAnalyzed(false);
     setDraftTasks([]);
     setWarnings([]);
+  };
+
+  const handleAddImportedEmail = (mail) => {
+    setInboxEmails((prev) => [mail, ...prev]);
   };
 
   const handleUpdateDraft = (tempId, partial) => {
@@ -225,15 +224,24 @@ export function ConvertEmail({
     <div className="animate-page">
       <header className="page-header" style={{ marginBottom: 22 }}>
         <div>
-          <div className="page-eyebrow">Email Converter</div>
+          <div className="page-eyebrow">Local Email Converter</div>
           <h1 className="page-title">Turn emails into action.</h1>
           <p className="page-subtitle">
-            Paste any student email or fetch directly from your Gmail inbox to extract tasks, deadlines, and priorities locally.
+            Browse the built-in student inbox, import `.eml` files, or paste any email to extract tasks and deadlines locally.
           </p>
         </div>
       </header>
 
       <div className="segmented-tabs" role="tablist" aria-label="Email Source">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={sourceMode === 'inbox'}
+          className={`segmented-tab ${sourceMode === 'inbox' ? 'active' : ''}`}
+          onClick={() => setSourceMode('inbox')}
+        >
+          Student Inbox ({inboxEmails.length})
+        </button>
         <button
           type="button"
           role="tab"
@@ -243,18 +251,18 @@ export function ConvertEmail({
         >
           Paste Email
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={sourceMode === 'gmail'}
-          className={`segmented-tab ${sourceMode === 'gmail' ? 'active' : ''}`}
-          onClick={() => setSourceMode('gmail')}
-        >
-          Fetch from Gmail
-        </button>
       </div>
 
-      {sourceMode === 'paste' ? (
+      {sourceMode === 'inbox' ? (
+        <LocalInbox
+          emails={inboxEmails}
+          onAddImportedEmail={handleAddImportedEmail}
+          onExtractFromEmail={handleExtractFromInboxEmail}
+          onExtractFromMultipleEmails={handleExtractFromMultipleEmails}
+          onOpenInPasteEditor={handleOpenInPasteEditor}
+          onNotify={onNotify}
+        />
+      ) : (
         <EmailInput
           subject={subject}
           sender={sender}
@@ -270,17 +278,6 @@ export function ConvertEmail({
           onAnalyze={handleAnalyze}
           onClear={handleClear}
           onSelectSample={handleSelectSample}
-        />
-      ) : (
-        <GmailFetcher
-          settings={settings}
-          gmailSession={gmailSession}
-          onUpdateSettings={onUpdateSettings}
-          onSetGmailSession={onSetGmailSession}
-          onExtractFromGmailMessage={handleExtractFromGmailMessage}
-          onExtractFromMultipleGmailMessages={handleExtractFromMultipleGmailMessages}
-          onOpenInPasteEditor={handleOpenInPasteEditor}
-          onNotify={onNotify}
         />
       )}
 

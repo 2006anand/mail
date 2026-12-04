@@ -9,9 +9,6 @@ export const DEFAULT_SETTINGS = {
   studentName: 'Student',
   dateFormat: 'DD MMM YYYY',
   surfaceTheme: 'pure', // 'pure' | 'warm'
-  gmailAddress: '',
-  googleClientId: '',
-  gmailAutoSync: true,
 };
 
 function generateTaskId() {
@@ -167,16 +164,6 @@ export function loadSettings(storageOverride) {
       surfaceTheme: ['pure', 'warm'].includes(parsed.surfaceTheme)
         ? parsed.surfaceTheme
         : DEFAULT_SETTINGS.surfaceTheme,
-      gmailAddress:
-        typeof parsed.gmailAddress === 'string'
-          ? parsed.gmailAddress.trim().slice(0, 120)
-          : '',
-      googleClientId:
-        typeof parsed.googleClientId === 'string'
-          ? parsed.googleClientId.trim().slice(0, 160)
-          : '',
-      gmailAutoSync:
-        typeof parsed.gmailAutoSync === 'boolean' ? parsed.gmailAutoSync : true,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

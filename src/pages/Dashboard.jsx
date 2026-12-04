@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { TaskRow } from '../components/TaskRow.jsx';
 import { formatRelativeTimestamp } from '../utils/taskHelpers.js';
+import { SAMPLE_EMAILS } from '../utils/sampleEmails.js';
 
 function getGreeting() {
   const hr = new Date().getHours();
@@ -56,7 +57,6 @@ function getProductivityMessage(stats) {
 export function Dashboard({
   stats,
   settings,
-  gmailSession,
   onNavigate,
   onNewTask,
   onToggleTask,
@@ -93,14 +93,10 @@ export function Dashboard({
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => onNavigate('convert', { sourceMode: 'gmail' })}
+            onClick={() => onNavigate('convert', { sourceMode: 'inbox' })}
           >
             <Mail size={15} strokeWidth={1.75} />
-            <span>
-              {gmailSession?.accessToken
-                ? `Gmail (${gmailSession.messages?.length || 0})`
-                : 'Fetch Gmail'}
-            </span>
+            <span>Inbox ({SAMPLE_EMAILS.length})</span>
           </button>
           <button
             type="button"
@@ -232,10 +228,18 @@ export function Dashboard({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => onNavigate('convert')}
+              onClick={() => onNavigate('convert', { sourceMode: 'inbox' })}
+            >
+              <Mail size={15} strokeWidth={1.75} />
+              <span>Browse Student Inbox ({SAMPLE_EMAILS.length})</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onNavigate('convert', { sourceMode: 'paste' })}
             >
               <MailPlus size={15} strokeWidth={1.75} />
-              <span>Convert First Email</span>
+              <span>Paste Email</span>
             </button>
             <button
               type="button"

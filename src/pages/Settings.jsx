@@ -143,74 +143,6 @@ export function Settings({
         </div>
       </div>
 
-      {/* Gmail Integration */}
-      <h2 className="section-title" style={{ marginBottom: 12 }}>
-        Gmail Integration
-      </h2>
-      <div className="settings-group">
-        <div className="settings-row">
-          <div className="settings-row-info">
-            <h3>Default Gmail Address</h3>
-            <p>Pre-fills your Google account hint when connecting Gmail.</p>
-          </div>
-          <div style={{ width: '100%', maxWidth: 360 }}>
-            <input
-              type="email"
-              className="input"
-              value={settings.gmailAddress || ''}
-              placeholder="student@gmail.com"
-              onChange={(e) => onUpdateSettings({ gmailAddress: e.target.value })}
-              aria-label="Default Gmail Address"
-            />
-          </div>
-        </div>
-
-        <div className="settings-row">
-          <div className="settings-row-info">
-            <h3>Google OAuth Client ID</h3>
-            <p>
-              {import.meta.env?.VITE_GOOGLE_CLIENT_ID
-                ? 'Configured via VITE_GOOGLE_CLIENT_ID environment variable.'
-                : 'Optional override for read-only browser Gmail access.'}
-            </p>
-          </div>
-          {import.meta.env?.VITE_GOOGLE_CLIENT_ID ? (
-            <span className="badge badge-success">Configured via .env</span>
-          ) : (
-            <div style={{ width: '100%', maxWidth: 360 }}>
-              <input
-                type="text"
-                className="input"
-                value={settings.googleClientId || ''}
-                placeholder="1234567890-abc.apps.googleusercontent.com"
-                onChange={(e) => onUpdateSettings({ googleClientId: e.target.value })}
-                aria-label="Google OAuth Client ID"
-              />
-            </div>
-          )}
-        </div>
-
-        <div className="settings-row">
-          <div className="settings-row-info">
-            <h3>Auto-Fetch Gmail on Startup</h3>
-            <p>Automatically load your inbox when opening MailTask while signed in.</p>
-          </div>
-          <div style={{ width: '100%', maxWidth: 220 }}>
-            <select
-              className="select"
-              value={settings.gmailAutoSync ? 'enabled' : 'disabled'}
-              onChange={(e) =>
-                onUpdateSettings({ gmailAutoSync: e.target.value === 'enabled' })
-              }
-              aria-label="Auto-Fetch Gmail on Startup"
-            >
-              <option value="enabled">Enabled</option>
-              <option value="disabled">Manual only</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
       {/* Data Management */}
       <h2 className="section-title" style={{ marginBottom: 12 }}>
         Data Management
@@ -303,8 +235,8 @@ export function Settings({
               <ShieldCheck size={16} style={{ color: 'var(--success)' }} />
               <span>Local Browser Processing</span>
             </h3>
-              <p>
-              Email extraction runs locally in your browser using deterministic JavaScript rules, regular expressions, and Chrono-node date parsing. When Gmail Fetch is used, messages are read directly via Google&apos;s read-only OAuth API into your browser with zero external AI/LLM APIs or backend servers.
+            <p>
+              All email parsing and extraction run locally inside your browser using deterministic JavaScript rules, regular expressions, and Chrono-node date parsing. No Gmail API, external AI/LLM API, or backend server is used.
             </p>
           </div>
         </div>

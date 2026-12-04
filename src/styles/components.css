@@ -835,50 +835,7 @@
   margin-top: 2px;
 }
 
-/* Gmail Integration UI */
-.setup-guide {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-hairline);
-}
-
-.setup-guide-list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.65;
-}
-
-.setup-guide-list code {
-  background-color: rgba(0, 0, 0, 0.06);
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 12px;
-  color: var(--text-primary);
-}
-
-.gmail-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border-hairline);
-  flex-wrap: wrap;
-}
-
-.status-dot-green {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #34c759;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
+/* Local Inbox UI */
 .preset-chips {
   display: flex;
   align-items: center;
