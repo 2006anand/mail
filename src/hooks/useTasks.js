@@ -7,6 +7,7 @@ import {
   clearAllStorage,
   createTaskRecord,
 } from '../utils/storage.js';
+import { createStarterTasks } from '../utils/starterTasks.js';
 import {
   isTaskOverdue,
   isTaskDueToday,
@@ -16,7 +17,10 @@ import {
 } from '../utils/taskHelpers.js';
 
 export function useTasks() {
-  const [tasks, setTasks] = useState(() => loadTasks());
+  const [tasks, setTasks] = useState(() => {
+    const existing = loadTasks();
+    return existing.length > 0 ? existing : createStarterTasks();
+  });
   const [settings, setSettings] = useState(() => loadSettings());
 
   // Sync tasks cleanly to Local Storage on change

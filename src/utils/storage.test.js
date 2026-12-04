@@ -9,6 +9,7 @@ import {
   clearAllStorage,
 } from './storage.js';
 import { getDeadlineAlert, isTaskOverdue, formatDeadline } from './taskHelpers.js';
+import { createStarterTasks } from './starterTasks.js';
 
 function createMemoryStorage() {
   const store = new Map();
@@ -109,5 +110,17 @@ describe('MailTask Storage & Deadline Helpers', () => {
 
     expect(formatDeadline('2026-12-05', 'DD MMM YYYY')).toBe('5 Dec 2026');
     expect(formatDeadline('2026-12-05', 'MMM D, YYYY')).toBe('Dec 5, 2026');
+  });
+
+  it('provides 5 valid starter tasks with Key Points for All Tasks', () => {
+    const starter = createStarterTasks();
+    expect(starter.length).toBe(5);
+    for (const task of starter) {
+      expect(task.title).toBeTruthy();
+      expect(Array.isArray(task.keyPoints)).toBe(true);
+      expect(task.keyPoints.length).toBeGreaterThanOrEqual(1);
+    }
+    expect(starter.some((t) => t.status === 'Pending')).toBe(true);
+    expect(starter.some((t) => t.status === 'Completed')).toBe(true);
   });
 });
