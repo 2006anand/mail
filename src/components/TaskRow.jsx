@@ -14,6 +14,16 @@ export function TaskRow({
   const isCompleted = task.status === 'Completed';
   const alert = getDeadlineAlert(task);
 
+  const visibleKeyPoints = Array.isArray(task.keyPoints) && task.keyPoints.length > 0
+    ? task.keyPoints.filter((kp) => kp.label !== 'Email')
+    : task.description
+    ? task.description
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => ({ label: 'Details', text: line }))
+    : [];
+
   return (
     <div className={`task-row ${isCompleted ? 'completed' : ''}`}>
       <button
@@ -31,8 +41,15 @@ export function TaskRow({
           <span className="task-row-title">{task.title}</span>
         </div>
 
-        {showDescription && task.description && (
-          <p className="task-row-desc">{task.description}</p>
+        {showDescription && visibleKeyPoints.length > 0 && (
+          <ul className="task-keypoints-list">
+            {visibleKeyPoints.map((pt, idx) => (
+              <li key={idx} className="task-keypoint-item">
+                <span className="keypoint-label">{pt.label}:</span>{' '}
+                <span>{pt.text}</span>
+              </li>
+            ))}
+          </ul>
         )}
 
         <div className="task-row-meta">

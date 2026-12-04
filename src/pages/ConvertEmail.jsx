@@ -199,6 +199,7 @@ export function ConvertEmail({
       validDrafts.map((d) => ({
         title: d.title.trim(),
         description: d.description.trim(),
+        keyPoints: Array.isArray(d.keyPoints) ? d.keyPoints : [],
         deadline: d.deadline || null,
         priority: d.priority,
         category: d.category,
@@ -208,7 +209,7 @@ export function ConvertEmail({
     );
 
     onNotify(
-      `Saved ${saved.length} ${saved.length === 1 ? 'task' : 'tasks'} to MailTask`
+      `Saved ${saved.length} ${saved.length === 1 ? 'task' : 'tasks'} to Pending Tasks`
     );
 
     setSubject('');
@@ -217,7 +218,8 @@ export function ConvertEmail({
     setDraftTasks([]);
     setWarnings([]);
     setHasAnalyzed(false);
-    onNavigate('all');
+    const hasPending = saved.some((t) => t.status === 'Pending');
+    onNavigate(hasPending ? 'pending' : 'all');
   };
 
   return (

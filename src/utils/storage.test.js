@@ -29,6 +29,10 @@ describe('MailTask Storage & Deadline Helpers', () => {
       priority: 'High',
       deadline: '2026-12-05',
       status: 'Pending',
+      keyPoints: [
+        { label: 'Requirement', text: 'Submit DBMS assignment by 5 December 2026.' },
+        { label: 'Important', text: 'Late submissions will not be accepted.' },
+      ],
     });
     const t2 = createTaskRecord({
       title: 'Completed Task',
@@ -42,6 +46,7 @@ describe('MailTask Storage & Deadline Helpers', () => {
     const loaded = loadTasks(storage);
     expect(loaded.length).toBe(2);
     expect(loaded[0].title).toBe('Submit DBMS Assignment');
+    expect(loaded[0].keyPoints.length).toBe(2);
     expect(loaded[1].status).toBe('Completed');
 
     // Corrupted JSON never crashes

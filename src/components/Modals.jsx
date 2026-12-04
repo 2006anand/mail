@@ -45,9 +45,21 @@ export function TaskModal({ isOpen, initialTask, onClose, onSave }) {
       return;
     }
 
+    const trimmedDesc = description.trim();
+    const descChanged =
+      !initialTask || trimmedDesc !== (initialTask.description || '').trim();
+    const nextKeyPoints = descChanged
+      ? trimmedDesc
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => ({ label: 'Details', text: line }))
+      : initialTask.keyPoints || [];
+
     onSave({
       title: trimmed,
-      description: description.trim(),
+      description: trimmedDesc,
+      keyPoints: nextKeyPoints,
       category,
       priority,
       deadline: deadline || null,

@@ -336,6 +336,28 @@
   overflow: hidden;
 }
 
+.task-keypoints-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.task-keypoint-item {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.task-keypoint-item::marker {
+  color: var(--accent);
+}
+
+.task-row.completed .task-keypoint-item {
+  color: var(--text-tertiary);
+}
+
 .task-row-meta {
   display: flex;
   align-items: center;

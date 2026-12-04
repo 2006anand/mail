@@ -68,10 +68,26 @@ export function validateTask(raw) {
   const id =
     typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : generateTaskId();
 
+  const keyPoints = Array.isArray(raw.keyPoints)
+    ? raw.keyPoints
+        .filter(
+          (kp) =>
+            kp &&
+            typeof kp === 'object' &&
+            typeof kp.text === 'string' &&
+            kp.text.trim()
+        )
+        .map((kp) => ({
+          label: typeof kp.label === 'string' && kp.label.trim() ? kp.label.trim() : 'Point',
+          text: kp.text.trim(),
+        }))
+    : [];
+
   return {
     id,
     title,
     description,
+    keyPoints,
     category,
     priority,
     deadline,
