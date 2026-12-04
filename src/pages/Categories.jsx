@@ -26,6 +26,7 @@ export function Categories({
   settings,
   onNewTask,
   onToggleTask,
+  onViewTask,
   onEditTask,
   onDeleteTask,
 }) {
@@ -159,6 +160,7 @@ export function Categories({
                 task={task}
                 dateFormat={settings.dateFormat}
                 onToggle={onToggleTask}
+                onView={onViewTask}
                 onEdit={onEditTask}
                 onDelete={onDeleteTask}
               />

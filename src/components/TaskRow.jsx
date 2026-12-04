@@ -7,6 +7,7 @@ export function TaskRow({
   task,
   dateFormat,
   onToggle,
+  onView,
   onEdit,
   onDelete,
   showDescription = true,
@@ -36,7 +37,12 @@ export function TaskRow({
         {isCompleted && <Check size={12} strokeWidth={2.5} />}
       </button>
 
-      <div className="task-row-body">
+      <button
+        type="button"
+        className="task-row-body task-row-trigger"
+        onClick={() => onView?.(task)}
+        aria-label={`View details for "${task.title}"`}
+      >
         <div className="task-row-top">
           <span className="task-row-title">{task.title}</span>
         </div>
@@ -102,7 +108,7 @@ export function TaskRow({
             </>
           )}
         </div>
-      </div>
+      </button>
 
       <div className="task-row-actions">
         <button

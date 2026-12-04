@@ -59,6 +59,7 @@ export function Dashboard({
   onNavigate,
   onNewTask,
   onToggleTask,
+  onViewTask,
   onEditTask,
   onDeleteTask,
 }) {
@@ -277,6 +278,7 @@ export function Dashboard({
                       task={task}
                       dateFormat={settings.dateFormat}
                       onToggle={onToggleTask}
+                      onView={onViewTask}
                       onEdit={onEditTask}
                       onDelete={onDeleteTask}
                       showDescription={false}
@@ -321,6 +323,7 @@ export function Dashboard({
                       task={task}
                       dateFormat={settings.dateFormat}
                       onToggle={onToggleTask}
+                      onView={onViewTask}
                       onEdit={onEditTask}
                       onDelete={onDeleteTask}
                       showDescription={false}
@@ -348,6 +351,7 @@ export function Dashboard({
                       task={task}
                       dateFormat={settings.dateFormat}
                       onToggle={onToggleTask}
+                      onView={onViewTask}
                       onEdit={onEditTask}
                       onDelete={onDeleteTask}
                       showDescription={false}
@@ -372,10 +376,17 @@ export function Dashboard({
 
               <div className="task-list">
                 {stats.recentTasks.map((task) => (
-                  <div
+                  <button
                     key={task.id}
+                    type="button"
                     className="task-row"
-                    style={{ alignItems: 'center', padding: '12px 8px' }}
+                    style={{
+                      alignItems: 'center',
+                      padding: '12px 8px',
+                      width: '100%',
+                      textAlign: 'left',
+                    }}
+                    onClick={() => onViewTask(task)}
                   >
                     <div className="task-row-body">
                       <div className="task-row-top">
@@ -407,7 +418,7 @@ export function Dashboard({
                         {task.category} · {task.status}
                       </div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </section>

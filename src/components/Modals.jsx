@@ -1,7 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { X, AlertTriangle } from 'lucide-react';
+import {
+  X,
+  AlertTriangle,
+  Calendar,
+  Mail,
+  CheckCircle2,
+  RotateCcw,
+  Pencil,
+  Trash2,
+  Clock,
+} from 'lucide-react';
 import { CATEGORIES } from '../utils/categoryDetector.js';
 import { PRIORITIES } from '../utils/priorityDetector.js';
+import { formatDeadline, getDeadlineAlert } from '../utils/taskHelpers.js';
+import { PriorityBadge, CategoryBadge, DeadlineBadge } from './Badges.jsx';
 
 export function TaskModal({ isOpen, initialTask, onClose, onSave }) {
   const [title, setTitle] = useState('');
@@ -280,6 +292,240 @@ export function ConfirmModal({
           >
             {confirmLabel}
           </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function formatDetailTimestamp(iso) {
+  if (!iso) return '—';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return '—';
+  return dt.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+export function TaskDetailModal({
+  task,
+  dateFormat,
+  onClose,
+  onToggle,
+  onEdit,
+  onDelete,
+}) {
+  useEffect(() => {
+    if (!task) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [task, onClose]);
+
+  if (!task) return null;
+
+  const isCompleted = task.status === 'Completed';
+  const alert = getDeadlineAlert(task);
+  const keyPoints =
+    Array.isArray(task.keyPoints) && task.keyPoints.length > 0
+      ? task.keyPoints
+      : task.description
+      ? task.description
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => ({ label: 'Details', text: line }))
+      : [];
+
+  return (
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-card" style={{ maxWidth: 580 }}>
+        <div className="modal-header" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
+          <div style={{ minWidth: 0, flex: 1, paddingRight: 12 }}>
+            <div className="preview-card-eyebrow" style={{ marginBottom: 6 }}>
+              Task Details
+            </div>
+            <h2
+              id="detail-modal-title"
+              className="modal-title"
+              style={{
+                fontSize: 21,
+                lineHeight: 1.25,
+                textDecoration: isCompleted ? 'line-through' : 'none',
+                color: isCompleted ? 'var(--text-tertiary)' : 'var(--text-primary)',
+              }}
+            >
+              {task.title}
+            </h2>
+            <div className="task-row-meta" style={{ marginTop: 10 }}>
+              <span
+                className={`badge ${isCompleted ? 'badge-success' : 'badge-accent'}`}
+              >
+                {task.status}
+              </span>
+              {alert.code !== 'none' && alert.code !== 'completed' && (
+                <DeadlineBadge alert={alert} />
+              )}
+              <CategoryBadge category={task.category} />
+              <span className="meta-dot" aria-hidden="true" />
+              <PriorityBadge priority={task.priority} />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label="Close task details"
+          >
+            <X size={18} strokeWidth={1.75} />
+          </button>
+        </div>
+
+        {/* Key Points Section */}
+        {keyPoints.length > 0 && (
+          <div className="detail-section">
+            <div className="detail-section-title">Key Points</div>
+            <ul className="task-keypoints-list" style={{ marginTop: 8 }}>
+              {keyPoints.map((pt, idx) => (
+                <li key={idx} className="task-keypoint-item" style={{ fontSize: 13.5 }}>
+                  <span className="keypoint-label">{pt.label}:</span>{' '}
+                  <span>{pt.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Full Notes (if different from single key point) */}
+        {task.description && (
+          <div className="detail-section">
+            <div className="detail-section-title">Full Context &amp; Notes</div>
+            <p className="detail-notes-text">{task.description}</p>
+          </div>
+        )}
+
+        {/* Structured Metadata Grid */}
+        <div className="detail-meta-grid">
+          <div className="detail-meta-cell">
+            <span className="detail-meta-label">
+              <Calendar size={12.5} />
+              Deadline
+            </span>
+            <strong className="tabular-nums">
+              {formatDeadline(task.deadline, dateFormat)}
+            </strong>
+          </div>
+
+          <div className="detail-meta-cell">
+            <span className="detail-meta-label">Category</span>
+            <strong>{task.category}</strong>
+          </div>
+
+          <div className="detail-meta-cell">
+            <span className="detail-meta-label">Priority</span>
+            <strong>{task.priority}</strong>
+          </div>
+
+          <div className="detail-meta-cell">
+            <span className="detail-meta-label">
+              <Clock size={12.5} />
+              Last Updated
+            </span>
+            <strong className="tabular-nums">
+              {formatDetailTimestamp(task.updatedAt)}
+            </strong>
+          </div>
+
+          {task.sourceSubject && (
+            <div className="detail-meta-cell" style={{ gridColumn: '1 / -1' }}>
+              <span className="detail-meta-label">
+                <Mail size={12.5} />
+                Source Email
+              </span>
+              <strong>{task.sourceSubject}</strong>
+            </div>
+          )}
+
+          <div className="detail-meta-cell">
+            <span className="detail-meta-label">Created</span>
+            <strong className="tabular-nums">
+              {formatDetailTimestamp(task.createdAt)}
+            </strong>
+          </div>
+
+          {isCompleted && task.completedAt && (
+            <div className="detail-meta-cell">
+              <span className="detail-meta-label">Completed On</span>
+              <strong className="tabular-nums">
+                {formatDetailTimestamp(task.completedAt)}
+              </strong>
+            </div>
+          )}
+        </div>
+
+        <div className="modal-footer" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                onClose();
+                onEdit(task);
+              }}
+            >
+              <Pencil size={13.5} />
+              <span>Edit</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={() => {
+                onClose();
+                onDelete(task);
+              }}
+            >
+              <Trash2 size={13.5} />
+              <span>Delete</span>
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => onToggle(task.id)}
+            >
+              {isCompleted ? (
+                <>
+                  <RotateCcw size={13.5} />
+                  <span>Reopen Task</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 size={13.5} />
+                  <span>Mark Completed</span>
+                </>
+              )}
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>

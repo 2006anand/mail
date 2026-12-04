@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useTasks } from './hooks/useTasks.js';
 import { Sidebar } from './components/Sidebar.jsx';
-import { TaskModal, ConfirmModal } from './components/Modals.jsx';
+import { TaskModal, ConfirmModal, TaskDetailModal } from './components/Modals.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { ConvertEmail } from './pages/ConvertEmail.jsx';
 import { TaskManagementPage } from './pages/TaskManagementPage.jsx';
@@ -36,6 +36,10 @@ export default function App() {
   const [activePage, setActivePage] = useState('overview');
   const [convertInitialMode, setConvertInitialMode] = useState('inbox');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Task detail popup state (store ID so toggling/editing reflects live)
+  const [viewingTaskId, setViewingTaskId] = useState(null);
+  const viewingTask = tasks.find((t) => t.id === viewingTaskId) || null;
 
   // Task create/edit modal state
   const [taskModalOpen, setTaskModalOpen] = useState(false);
@@ -110,6 +114,7 @@ export default function App() {
             onNavigate={handleNavigate}
             onNewTask={handleOpenNewTask}
             onToggleTask={toggleTaskStatus}
+            onViewTask={(task) => setViewingTaskId(task.id)}
             onEditTask={handleOpenEditTask}
             onDeleteTask={setDeletingTask}
           />
@@ -135,6 +140,7 @@ export default function App() {
             onNewTask={handleOpenNewTask}
             onNavigate={setActivePage}
             onToggleTask={toggleTaskStatus}
+            onViewTask={(task) => setViewingTaskId(task.id)}
             onEditTask={handleOpenEditTask}
             onDeleteTask={setDeletingTask}
           />
@@ -146,6 +152,7 @@ export default function App() {
             settings={settings}
             onNewTask={handleOpenNewTask}
             onToggleTask={toggleTaskStatus}
+            onViewTask={(task) => setViewingTaskId(task.id)}
             onEditTask={handleOpenEditTask}
             onDeleteTask={setDeletingTask}
           />
@@ -234,6 +241,15 @@ export default function App() {
           })}
         </nav>
       </div>
+
+      <TaskDetailModal
+        task={viewingTask}
+        dateFormat={settings.dateFormat}
+        onClose={() => setViewingTaskId(null)}
+        onToggle={toggleTaskStatus}
+        onEdit={handleOpenEditTask}
+        onDelete={setDeletingTask}
+      />
 
       <TaskModal
         isOpen={taskModalOpen}

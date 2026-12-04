@@ -24,6 +24,7 @@ export function TaskManagementPage({
   onNewTask,
   onNavigate,
   onToggleTask,
+  onViewTask,
   onEditTask,
   onDeleteTask,
 }) {
@@ -287,6 +288,7 @@ export function TaskManagementPage({
               task={task}
               dateFormat={settings.dateFormat}
               onToggle={onToggleTask}
+              onView={onViewTask}
               onEdit={onEditTask}
               onDelete={onDeleteTask}
             />
