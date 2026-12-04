@@ -1,12 +1,27 @@
+<div align="center">
+
+![MailTask Banner](public/mailtask-banner.svg)
+
 # MailTask — Email to Task Converter
 
-> **Motto:** *Your Emails. Your Tasks. Your Deadlines.*
->
-> **Turn cluttered student emails into clear, actionable tasks in seconds — 100% locally inside your browser, with zero API keys, no Gmail API, and no external AI servers.**
+**Your Emails. Your Tasks. Your Deadlines.**
 
-🌐 **Live Demo:** https://mail-beta-topaz.vercel.app/
+[![CI](https://github.com/2006anand/mail/actions/workflows/ci.yml/badge.svg)](https://github.com/2006anand/mail/actions/workflows/ci.yml)
+[![Live App](https://img.shields.io/badge/Live%20Demo-Vercel-0071E3?style=flat-square&logo=vercel&logoColor=white)](https://mail-beta-topaz.vercel.app/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=1D1D1F)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-20%20Passing-248A3D?style=flat-square)](src/utils/taskExtractor.test.js)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1D1D1F?style=flat-square)](LICENSE)
 
-[Core Motto](#-core-motto--mission) · [Why MailTask](#-what-makes-mailtask-unique) · [How It Works](#-how-it-works) · [Features](#-key-features) · [Architecture](#-project-structure) · [Getting Started](#-getting-started) · [Live Deployment](#-live-deployment--vercel-setup)
+*Turn cluttered student emails into structured Key Points & deadlines — 100% locally inside your browser, with zero API keys, no Gmail API, and no external AI servers.*
+
+🌐 **[Open Live App](https://mail-beta-topaz.vercel.app/)** · 📊 **[PPT Slide Deck & Workshop Script](docs/PPT_SLIDE_DECK.md)**
+
+</div>
+
+---
+
+[Core Motto](#-core-motto--mission) · [Why MailTask](#-what-makes-mailtask-unique) · [Architecture](#-how-it-works) · [Features](#-key-features) · [Project Structure](#-project-structure) · [Getting Started](#-getting-started) · [Workshop & PPT Kit](#-workshop--ppt-presentation-kit) · [Live Deployment](#-live-deployment--vercel-setup)
 
 ---
 
@@ -38,20 +53,18 @@ MailTask's mission is **instant clarity without sacrificing privacy or needing a
 
 ## ⚙️ How It Works
 
-```text
-  [1. Built-in Student Inbox, .eml/.txt Import, or Paste Email]
-                 │
-                 ▼
-  [2. Local Browser Extraction Engine]
-     ├─ emailParser.js      → Cleans greetings, signatures & quoted replies
-     ├─ taskExtractor.js    → Detects action verbs & inherits paragraph context
-     ├─ dateExtractor.js    → Parses dates via chrono-node (warns on invalid/TBD dates)
-     ├─ priorityDetector.js → Scores High / Medium / Low from urgency cues
-     └─ categoryDetector.js → Classifies Academics, Placements, Internships, Events, Clubs
-                 │
-                 ▼
-  [3. Review Extracted Tasks Preview]
-     └─ Edit title, deadline, category, or priority → Confirm & Save to Local Storage
+```mermaid
+flowchart LR
+  Input["Student Inbox (5 Rotating Mails) / .eml Import / Paste"] --> Parser["emailParser.js (Clean & Segment)"]
+  Parser --> Extractor["taskExtractor.js (Action Verbs & Context)"]
+  Extractor --> Dates["dateExtractor.js (chrono-node & Warnings)"]
+  Extractor --> Priority["priorityDetector.js (Urgency Keywords)"]
+  Extractor --> Category["categoryDetector.js (6 Student Categories)"]
+  Dates --> Preview["Key Points Preview (Edit & Confirm)"]
+  Priority --> Preview
+  Category --> Preview
+  Preview --> Store["localStorage (storage.js & useTasks.js)"]
+  Store --> Views["Pending Tasks (Key Points) & Detail Popup"]
 ```
 
 ---
@@ -100,6 +113,8 @@ MailTask's mission is **instant clarity without sacrificing privacy or needing a
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── docs/
+│   └── PPT_SLIDE_DECK.md
 ├── .gitignore
 ├── LICENSE
 ├── README.md
@@ -109,7 +124,8 @@ MailTask's mission is **instant clarity without sacrificing privacy or needing a
 ├── vercel.json
 ├── vite.config.js
 ├── public/
-│   └── favicon.svg
+│   ├── favicon.svg
+│   └── mailtask-banner.svg
 └── src/
     ├── App.jsx
     ├── main.jsx
@@ -174,6 +190,15 @@ npm run build
 # 5. Preview the production build locally
 npm run preview
 ```
+
+---
+
+## 📊 Workshop & PPT Presentation Kit
+
+Presenting MailTask in a workshop, hackathon, or college project review?  
+Use **[docs/PPT_SLIDE_DECK.md](docs/PPT_SLIDE_DECK.md)** for:
+- **10 copy-ready PowerPoint / Google Slides** (Problem, Motto, Comparison Table, Architecture, Before/After Extraction Example, UI Highlights, Testing & CI)
+- **5-minute live workshop demo script** covering Overview, Rotating Inbox, Key Points Preview, Pending Tasks, Task Detail Popup, Categories, and JSON Backup
 
 ---
 
