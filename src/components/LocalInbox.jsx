@@ -7,6 +7,7 @@ import {
   Upload,
   ShieldCheck,
   Inbox,
+  RefreshCw,
 } from 'lucide-react';
 import { parseEmlFile } from '../utils/emlParser.js';
 
@@ -23,6 +24,7 @@ const FILTER_CHIPS = [
 export function LocalInbox({
   emails,
   onAddImportedEmail,
+  onRefreshInbox,
   onExtractFromEmail,
   onExtractFromMultipleEmails,
   onOpenInPasteEditor,
@@ -159,6 +161,20 @@ export function LocalInbox({
           style={{ display: 'none' }}
           onChange={handleImportFiles}
         />
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => {
+            setSelectedId(null);
+            setCheckedIds([]);
+            onRefreshInbox();
+          }}
+          title="Load 5 new emails into Student Inbox"
+        >
+          <RefreshCw size={14} strokeWidth={1.75} />
+          <span>New 5 Mails</span>
+        </button>
+
         <button
           type="button"
           className="btn btn-secondary"

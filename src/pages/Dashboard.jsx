@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { TaskRow } from '../components/TaskRow.jsx';
 import { formatRelativeTimestamp } from '../utils/taskHelpers.js';
-import { SAMPLE_EMAILS } from '../utils/sampleEmails.js';
 
 function getGreeting() {
   const hr = new Date().getHours();
@@ -96,7 +95,7 @@ export function Dashboard({
             onClick={() => onNavigate('convert', { sourceMode: 'inbox' })}
           >
             <Mail size={15} strokeWidth={1.75} />
-            <span>Inbox ({SAMPLE_EMAILS.length})</span>
+            <span>Inbox (5)</span>
           </button>
           <button
             type="button"
@@ -231,7 +230,7 @@ export function Dashboard({
               onClick={() => onNavigate('convert', { sourceMode: 'inbox' })}
             >
               <Mail size={15} strokeWidth={1.75} />
-              <span>Browse Student Inbox ({SAMPLE_EMAILS.length})</span>
+              <span>Browse Student Inbox (5)</span>
             </button>
             <button
               type="button"

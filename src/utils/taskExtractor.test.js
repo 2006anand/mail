@@ -3,7 +3,7 @@ import { extractTasksFromEmail } from './taskExtractor.js';
 import { extractDatesFromText } from './dateExtractor.js';
 import { detectPriority } from './priorityDetector.js';
 import { detectCategory } from './categoryDetector.js';
-import { SAMPLE_EMAILS } from './sampleEmails.js';
+import { SAMPLE_EMAILS, getRotatingInboxEmails } from './sampleEmails.js';
 
 const REF_DATE = new Date(2026, 11, 1, 10, 0, 0); // Dec 1, 2026
 
@@ -187,5 +187,19 @@ On Mon, Nov 30, 2026 at 9:00 AM Admin wrote:
     expect(result.tasks.length).toBe(1);
     expect(result.tasks[0].title).toBe('Apply Summer Internship 2027');
     expect(result.tasks[0].deadline).toBe('2026-12-15');
+  });
+
+  it('rotates 5 distinct inbox emails across opens', () => {
+    const batch1 = getRotatingInboxEmails(5);
+    const batch2 = getRotatingInboxEmails(5);
+
+    expect(batch1.length).toBe(5);
+    expect(batch2.length).toBe(5);
+
+    const ids1 = batch1.map((m) => m.id);
+    const ids2 = batch2.map((m) => m.id);
+    expect(new Set(ids1).size).toBe(5);
+    expect(new Set(ids2).size).toBe(5);
+    expect(ids1).not.toEqual(ids2);
   });
 });

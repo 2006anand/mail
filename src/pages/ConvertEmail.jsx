@@ -3,7 +3,7 @@ import { EmailInput } from '../components/EmailInput.jsx';
 import { LocalInbox } from '../components/LocalInbox.jsx';
 import { ExtractionPreview } from '../components/ExtractionPreview.jsx';
 import { extractTasksFromEmail } from '../utils/taskExtractor.js';
-import { SAMPLE_EMAILS } from '../utils/sampleEmails.js';
+import { getRotatingInboxEmails } from '../utils/sampleEmails.js';
 
 export function ConvertEmail({
   initialMode = 'inbox',
@@ -13,7 +13,7 @@ export function ConvertEmail({
   onNavigate,
 }) {
   const [sourceMode, setSourceMode] = useState(initialMode); // 'inbox' | 'paste'
-  const [inboxEmails, setInboxEmails] = useState(() => SAMPLE_EMAILS);
+  const [inboxEmails, setInboxEmails] = useState(() => getRotatingInboxEmails(5));
   const [subject, setSubject] = useState('');
   const [sender, setSender] = useState('');
   const [body, setBody] = useState('');
@@ -163,6 +163,14 @@ export function ConvertEmail({
     setInboxEmails((prev) => [mail, ...prev]);
   };
 
+  const handleRefreshInbox = () => {
+    setInboxEmails(getRotatingInboxEmails(5));
+    setHasAnalyzed(false);
+    setDraftTasks([]);
+    setWarnings([]);
+    onNotify('Loaded 5 fresh student emails');
+  };
+
   const handleUpdateDraft = (tempId, partial) => {
     setDraftTasks((prev) =>
       prev.map((item) => (item.tempId === tempId ? { ...item, ...partial } : item))
@@ -259,6 +267,7 @@ export function ConvertEmail({
         <LocalInbox
           emails={inboxEmails}
           onAddImportedEmail={handleAddImportedEmail}
+          onRefreshInbox={handleRefreshInbox}
           onExtractFromEmail={handleExtractFromInboxEmail}
           onExtractFromMultipleEmails={handleExtractFromMultipleEmails}
           onOpenInPasteEditor={handleOpenInPasteEditor}
