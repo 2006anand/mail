@@ -16,10 +16,40 @@ import {
   sortTasks,
 } from '../utils/taskHelpers.js';
 
+const STARTER_SEED_FLAG = 'mailtask_all_categories_seeded_v1';
+
 export function useTasks() {
   const [tasks, setTasks] = useState(() => {
     const existing = loadTasks();
-    return existing.length > 0 ? existing : createStarterTasks();
+    const starter = createStarterTasks();
+
+    if (existing.length === 0) {
+      try {
+        window.localStorage?.setItem(STARTER_SEED_FLAG, '1');
+      } catch {
+        // Ignore storage errors
+      }
+      return starter;
+    }
+
+    // Ensure every category has 1-2 starter tasks even if the user already had an older localStorage list
+    try {
+      if (window.localStorage?.getItem(STARTER_SEED_FLAG) !== '1') {
+        const coveredCategories = new Set(existing.map((t) => t.category));
+        const existingIds = new Set(existing.map((t) => t.id));
+        const missing = starter.filter(
+          (t) => !coveredCategories.has(t.category) && !existingIds.has(t.id)
+        );
+        window.localStorage?.setItem(STARTER_SEED_FLAG, '1');
+        if (missing.length > 0) {
+          return [...existing, ...missing];
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    return existing;
   });
   const [settings, setSettings] = useState(() => loadSettings());
 
@@ -108,6 +138,11 @@ export function useTasks() {
 
   const resetAllData = useCallback(() => {
     clearAllStorage();
+    try {
+      window.localStorage?.removeItem(STARTER_SEED_FLAG);
+    } catch {
+      // Ignore storage errors
+    }
     setTasks([]);
     setSettings(loadSettings());
   }, []);

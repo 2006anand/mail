@@ -8,8 +8,8 @@ function offsetLocalDate(daysFromToday) {
 }
 
 /**
- * Generate 5 realistic starter student tasks with relative deadlines and Key Points
- * so All Tasks always starts populated on fresh load.
+ * Generate starter tasks covering all 6 categories (1-2 tasks each)
+ * with dynamic local deadlines and structured Key Points.
  */
 export function createStarterTasks() {
   const nowIso = new Date().toISOString();
@@ -32,18 +32,34 @@ export function createStarterTasks() {
       updatedAt: nowIso,
     }),
     createTaskRecord({
-      id: 'starter-internship-resume',
-      title: 'Prepare Resume for Summer Internship Drive',
-      description: 'Update your one-page resume with recent projects and verify GPA details.',
+      id: 'starter-calendar-download',
+      title: 'Download Revised Semester Academic Calendar',
+      description: 'Save the updated examination and holiday schedule for reference.',
       keyPoints: [
-        { label: 'Requirement', text: 'Update your one-page resume with recent academic and personal projects.' },
-        { label: 'Info', text: 'Shortlisted profiles will be forwarded to recruiters.' },
+        { label: 'Details', text: 'Download the revised semester examination schedule PDF.' },
       ],
-      category: 'Internships',
-      priority: 'High',
+      category: 'Academics',
+      priority: 'Low',
       deadline: offsetLocalDate(0),
+      status: 'Completed',
+      completedAt: nowIso,
+      sourceSubject: 'Academic Office — Revised Semester Calendar',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    }),
+    createTaskRecord({
+      id: 'starter-placement-aptitude',
+      title: 'Complete TechCorp Campus Placement Assessment',
+      description: 'Finish the online aptitude and coding round before the window closes.',
+      keyPoints: [
+        { label: 'Requirement', text: 'Complete the 60-minute online aptitude assessment on the placement portal.' },
+        { label: 'Important', text: 'Late submissions will not be accepted.' },
+      ],
+      category: 'Placements',
+      priority: 'High',
+      deadline: offsetLocalDate(1),
       status: 'Pending',
-      sourceSubject: 'Training & Placement — Summer Internship Checklist',
+      sourceSubject: 'TechCorp Recruitment Drive — Online Assessment',
       createdAt: nowIso,
       updatedAt: nowIso,
     }),
@@ -64,6 +80,22 @@ export function createStarterTasks() {
       updatedAt: nowIso,
     }),
     createTaskRecord({
+      id: 'starter-internship-resume',
+      title: 'Prepare Resume for Summer Internship Drive',
+      description: 'Update your one-page resume with recent projects and verify GPA details.',
+      keyPoints: [
+        { label: 'Requirement', text: 'Update your one-page resume with recent academic and personal projects.' },
+        { label: 'Info', text: 'Shortlisted profiles will be forwarded to recruiters.' },
+      ],
+      category: 'Internships',
+      priority: 'High',
+      deadline: offsetLocalDate(0),
+      status: 'Pending',
+      sourceSubject: 'Training & Placement — Summer Internship Checklist',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    }),
+    createTaskRecord({
       id: 'starter-hackathon-reg',
       title: 'Register for Annual Coding Hackathon',
       description: 'Form a team of 2–4 students and submit your team registration.',
@@ -80,18 +112,33 @@ export function createStarterTasks() {
       updatedAt: nowIso,
     }),
     createTaskRecord({
-      id: 'starter-calendar-download',
-      title: 'Download Revised Semester Academic Calendar',
-      description: 'Save the updated examination and holiday schedule for reference.',
+      id: 'starter-club-meeting',
+      title: 'Attend Robotics Club Volunteer Meeting',
+      description: 'Coordination sync for the upcoming annual tech fest volunteer teams.',
       keyPoints: [
-        { label: 'Details', text: 'Download the revised semester examination schedule PDF.' },
+        { label: 'Requirement', text: 'Attend the volunteer coordination meeting at Innovation Lab.' },
+        { label: 'Note', text: 'Role preferences will be finalized during the session.' },
       ],
-      category: 'Academics',
+      category: 'Clubs',
+      priority: 'Medium',
+      deadline: offsetLocalDate(4),
+      status: 'Pending',
+      sourceSubject: 'Robotics & Innovation Club — Volunteer Sync',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    }),
+    createTaskRecord({
+      id: 'starter-id-renewal',
+      title: 'Confirm Student Campus ID Card Renewal',
+      description: 'Verify your photo and hostel details at the student affairs desk.',
+      keyPoints: [
+        { label: 'Requirement', text: 'Confirm your updated student details at the Admin Desk.' },
+      ],
+      category: 'Others',
       priority: 'Low',
-      deadline: offsetLocalDate(0),
-      status: 'Completed',
-      completedAt: nowIso,
-      sourceSubject: 'Academic Office — Revised Semester Calendar',
+      deadline: offsetLocalDate(6),
+      status: 'Pending',
+      sourceSubject: 'Student Affairs — Annual ID Card Verification',
       createdAt: nowIso,
       updatedAt: nowIso,
     }),

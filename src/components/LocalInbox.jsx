@@ -19,6 +19,7 @@ const FILTER_CHIPS = [
   { id: 'Placements', label: 'Placements' },
   { id: 'Events', label: 'Events' },
   { id: 'Clubs', label: 'Clubs' },
+  { id: 'Others', label: 'Others' },
 ];
 
 export function LocalInbox({

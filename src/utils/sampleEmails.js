@@ -235,6 +235,19 @@ All project groups must submit their capstone synopsis PDF and schedule a mentor
 
 Please ensure that all team member roll numbers are included.`,
     },
+    {
+      id: 'inbox-id-renewal',
+      subject: 'Annual Student Campus ID Card Verification',
+      sender: 'Student Affairs Desk',
+      dateLabel: 'Today, 3:45 PM',
+      tag: 'Others',
+      isUnread: true,
+      body: `Dear Students,
+
+Please confirm your updated hostel address and bring your old ID card for annual renewal at the Student Affairs office before ${formatFutureDate(6)}.
+
+Optional: Download the campus transit pass form if needed.`,
+    },
   ];
 }
 

@@ -112,9 +112,13 @@ describe('MailTask Storage & Deadline Helpers', () => {
     expect(formatDeadline('2026-12-05', 'MMM D, YYYY')).toBe('Dec 5, 2026');
   });
 
-  it('provides 5 valid starter tasks with Key Points for All Tasks', () => {
+  it('provides 1-2 starter tasks for every category with Key Points', () => {
     const starter = createStarterTasks();
-    expect(starter.length).toBe(5);
+    expect(starter.length).toBe(8);
+    const categories = new Set(starter.map((t) => t.category));
+    expect(categories).toEqual(
+      new Set(['Academics', 'Placements', 'Internships', 'Events', 'Clubs', 'Others'])
+    );
     for (const task of starter) {
       expect(task.title).toBeTruthy();
       expect(Array.isArray(task.keyPoints)).toBe(true);
