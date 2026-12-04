@@ -215,6 +215,21 @@ function buildTaskTitle(verb, object) {
   return `${v} ${objTitle}`;
 }
 
+function buildKeyPoints({ sentence, modifierContext, sourceSubject }) {
+  const points = [];
+  const mainPoint = sentence.trim();
+  if (mainPoint) {
+    points.push({ label: 'Requirement', text: mainPoint });
+  }
+  if (modifierContext && modifierContext.trim()) {
+    points.push({ label: 'Important', text: modifierContext.trim() });
+  }
+  if (sourceSubject && sourceSubject.trim()) {
+    points.push({ label: 'Email', text: sourceSubject.trim() });
+  }
+  return points;
+}
+
 export function extractTasksFromEmail({
   subject = '',
   sender = '',
@@ -278,6 +293,15 @@ export function extractTasksFromEmail({
           if (!prevTask.description.includes(sentence)) {
             prevTask.description = `${prevTask.description} ${sentence}`.trim();
           }
+          if (
+            prevTask.keyPoints &&
+            !prevTask.keyPoints.some((kp) => kp.text === sentence)
+          ) {
+            prevTask.keyPoints.push({
+              label: modPriority === 'High' ? 'Important' : 'Note',
+              text: sentence,
+            });
+          }
         }
         continue;
       }
@@ -286,6 +310,18 @@ export function extractTasksFromEmail({
       if (INFORMATIONAL_RE.test(sentence.trim())) {
         if (sentenceSubject) rollingSubject = sentenceSubject;
         if (sentenceDates.bestDeadline) rollingEventDate = sentenceDates.bestDeadline;
+        if (
+          extracted.length > 0 &&
+          /shortlisted|interview|venue|room|link|portal/i.test(sentence)
+        ) {
+          const prevTask = extracted[extracted.length - 1];
+          if (
+            prevTask.keyPoints &&
+            !prevTask.keyPoints.some((kp) => kp.text === sentence)
+          ) {
+            prevTask.keyPoints.push({ label: 'Info', text: sentence });
+          }
+        }
         continue;
       }
 
@@ -366,6 +402,11 @@ export function extractTasksFromEmail({
             .slice(2, 6)}`,
           title,
           description: sentence,
+          keyPoints: buildKeyPoints({
+            sentence,
+            modifierContext,
+            sourceSubject: effectiveSubject,
+          }),
           deadline: taskDeadline || null,
           priority,
           category,

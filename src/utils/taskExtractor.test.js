@@ -22,6 +22,8 @@ describe('MailTask Extraction Engine', () => {
     expect(result.tasks[0].deadline).toBe('2026-12-05');
     expect(result.tasks[0].category).toBe('Academics');
     expect(result.tasks[0].priority).toBe('High');
+    expect(Array.isArray(result.tasks[0].keyPoints)).toBe(true);
+    expect(result.tasks[0].keyPoints.length).toBeGreaterThanOrEqual(2);
   });
 
   it('Scenario 2: extracts multiple tasks with distinct deadlines and contexts', () => {
