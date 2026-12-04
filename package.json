@@ -3,13 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "license": "MIT",
   "description": "MailTask - Email to Task Converter. Your Emails. Your Tasks. Your Deadlines.",
-  "homepage": "https://mail-beta-topaz.vercel.app/",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/2006anand/mail.git"
-  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
