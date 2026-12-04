@@ -69,12 +69,7 @@ function isValidCalendarDate(year, monthOneBased, day) {
   );
 }
 
-/**
- * Inspect text for obviously malformed or ambiguous date mentions that cannot be parsed reliably.
- * @param {string} text
- * @returns {string | null} Warning message if unreliable date detected.
- */
-export function detectDateWarning(text) {
+function detectDateWarning(text) {
   if (!text) return null;
 
   // Check ISO-like invalid dates (e.g. 2026-15-40 or 2026-02-30)

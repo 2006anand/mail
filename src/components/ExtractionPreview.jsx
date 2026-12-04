@@ -36,10 +36,6 @@ export function ExtractionPreview({
     );
   };
 
-  const handleAddManual = () => {
-    onAddManualDraft();
-  };
-
   const highCount = draftTasks.filter((d) => d.priority === 'High').length;
   const dated = draftTasks
     .map((d) => d.deadline)
@@ -70,7 +66,7 @@ export function ExtractionPreview({
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={handleAddManual}
+            onClick={onAddManualDraft}
           >
             <Plus size={14} strokeWidth={1.75} />
             <span>Add Task Manually</span>
@@ -149,7 +145,7 @@ export function ExtractionPreview({
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={handleAddManual}
+            onClick={onAddManualDraft}
           >
             <Plus size={14} strokeWidth={1.75} />
             <span>Add Task Manually</span>

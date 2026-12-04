@@ -3,12 +3,12 @@ import { PRIORITIES } from './priorityDetector.js';
 import { parseLocalDateString } from './dateExtractor.js';
 
 export const TASKS_STORAGE_KEY = 'mailtask_tasks_v1';
-export const SETTINGS_STORAGE_KEY = 'mailtask_settings_v1';
+const SETTINGS_STORAGE_KEY = 'mailtask_settings_v1';
 
-export const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = {
   studentName: 'Student',
   dateFormat: 'DD MMM YYYY',
-  surfaceTheme: 'pure', // 'pure' | 'warm'
+  surfaceTheme: 'pure',
 };
 
 function generateTaskId() {
@@ -18,11 +18,6 @@ function generateTaskId() {
   return `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-/**
- * Validate and normalize a single task object. Returns null if invalid.
- * @param {unknown} raw
- * @returns {object | null}
- */
 export function validateTask(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
 
@@ -99,9 +94,6 @@ export function validateTask(raw) {
   };
 }
 
-/**
- * Create a clean normalized task ready for persistence.
- */
 export function createTaskRecord(fields) {
   const nowIso = new Date().toISOString();
   return validateTask({
@@ -122,9 +114,6 @@ function getSafeStorage(storageOverride) {
   return null;
 }
 
-/**
- * Safely load tasks from Local Storage. Handles empty or corrupted JSON gracefully.
- */
 export function loadTasks(storageOverride) {
   const storage = getSafeStorage(storageOverride);
   if (!storage) return [];
@@ -140,9 +129,6 @@ export function loadTasks(storageOverride) {
   }
 }
 
-/**
- * Validate and persist tasks to Local Storage.
- */
 export function saveTasks(tasks, storageOverride) {
   const storage = getSafeStorage(storageOverride);
   if (!storage || !Array.isArray(tasks)) return false;
@@ -210,9 +196,6 @@ export function clearAllStorage(storageOverride) {
   }
 }
 
-/**
- * Build a JSON payload for exporting tasks.
- */
 export function serializeTasksExport(tasks) {
   return JSON.stringify(
     {
@@ -226,11 +209,7 @@ export function serializeTasksExport(tasks) {
   );
 }
 
-/**
- * Validate and parse imported JSON text (accepts either { tasks: [...] } or raw [...]).
- * @param {string} jsonText
- * @returns {{ ok: boolean, tasks: object[], error?: string }}
- */
+// Accepts either MailTask's { tasks: [...] } wrapper or a plain [...] task array.
 export function parseTasksImport(jsonText) {
   if (!jsonText || typeof jsonText !== 'string') {
     return { ok: false, tasks: [], error: 'The selected file is empty.' };

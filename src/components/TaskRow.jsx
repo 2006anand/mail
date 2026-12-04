@@ -1,6 +1,10 @@
 import React from 'react';
 import { Check, Calendar, Pencil, Trash2, Mail } from 'lucide-react';
-import { formatDeadline, getDeadlineAlert } from '../utils/taskHelpers.js';
+import {
+  formatDeadline,
+  getDeadlineAlert,
+  getDisplayKeyPoints,
+} from '../utils/taskHelpers.js';
 import { PriorityBadge, CategoryBadge, DeadlineBadge } from './Badges.jsx';
 
 export function TaskRow({
@@ -15,15 +19,7 @@ export function TaskRow({
   const isCompleted = task.status === 'Completed';
   const alert = getDeadlineAlert(task);
 
-  const visibleKeyPoints = Array.isArray(task.keyPoints) && task.keyPoints.length > 0
-    ? task.keyPoints.filter((kp) => kp.label !== 'Email')
-    : task.description
-    ? task.description
-        .split(/\n+/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => ({ label: 'Details', text: line }))
-    : [];
+  const visibleKeyPoints = getDisplayKeyPoints(task, { excludeEmailLabel: true });
 
   return (
     <div className={`task-row ${isCompleted ? 'completed' : ''}`}>

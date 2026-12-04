@@ -7,9 +7,6 @@ const SHORT_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-/**
- * Format a YYYY-MM-DD local date string according to user preference.
- */
 export function formatDeadline(dateStr, format = 'DD MMM YYYY') {
   if (!dateStr) return 'No deadline';
   const dt = parseLocalDateString(dateStr);
@@ -37,9 +34,6 @@ export function formatDeadline(dateStr, format = 'DD MMM YYYY') {
   }
 }
 
-/**
- * Compute day difference (deadline - today) in local calendar days.
- */
 export function getDaysUntilDeadline(dateStr, now = new Date()) {
   if (!dateStr) return null;
   const target = parseLocalDateString(dateStr);
@@ -50,14 +44,6 @@ export function getDaysUntilDeadline(dateStr, now = new Date()) {
   return Math.round((target.getTime() - today.getTime()) / msPerDay);
 }
 
-/**
- * Return reminder classification for a task based on current local date.
- * @returns {{
- *   code: 'completed' | 'overdue' | 'due_today' | 'due_tomorrow' | 'due_3_days' | 'upcoming' | 'none',
- *   label: string,
- *   tone: 'success' | 'danger' | 'warning' | 'accent' | 'neutral'
- * }}
- */
 export function getDeadlineAlert(task, now = new Date()) {
   if (task.status === 'Completed') {
     return { code: 'completed', label: 'Completed', tone: 'success' };
@@ -136,6 +122,25 @@ export function sortTasks(tasks, sortBy = 'deadline') {
         return (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1);
       });
   }
+}
+
+export function textToKeyPoints(text) {
+  if (!text || typeof text !== 'string') return [];
+  return text
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => ({ label: 'Details', text: line }));
+}
+
+export function getDisplayKeyPoints(task, { excludeEmailLabel = false } = {}) {
+  if (!task) return [];
+  if (Array.isArray(task.keyPoints) && task.keyPoints.length > 0) {
+    return excludeEmailLabel
+      ? task.keyPoints.filter((kp) => kp.label !== 'Email')
+      : task.keyPoints;
+  }
+  return textToKeyPoints(task.description);
 }
 
 export function formatRelativeTimestamp(isoString) {

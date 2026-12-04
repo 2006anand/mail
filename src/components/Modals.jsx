@@ -12,7 +12,12 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../utils/categoryDetector.js';
 import { PRIORITIES } from '../utils/priorityDetector.js';
-import { formatDeadline, getDeadlineAlert } from '../utils/taskHelpers.js';
+import {
+  formatDeadline,
+  getDeadlineAlert,
+  getDisplayKeyPoints,
+  textToKeyPoints,
+} from '../utils/taskHelpers.js';
 import { PriorityBadge, CategoryBadge, DeadlineBadge } from './Badges.jsx';
 
 export function TaskModal({ isOpen, initialTask, onClose, onSave }) {
@@ -61,11 +66,7 @@ export function TaskModal({ isOpen, initialTask, onClose, onSave }) {
     const descChanged =
       !initialTask || trimmedDesc !== (initialTask.description || '').trim();
     const nextKeyPoints = descChanged
-      ? trimmedDesc
-          .split(/\n+/)
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => ({ label: 'Details', text: line }))
+      ? textToKeyPoints(trimmedDesc)
       : initialTask.keyPoints || [];
 
     onSave({
@@ -332,16 +333,7 @@ export function TaskDetailModal({
 
   const isCompleted = task.status === 'Completed';
   const alert = getDeadlineAlert(task);
-  const keyPoints =
-    Array.isArray(task.keyPoints) && task.keyPoints.length > 0
-      ? task.keyPoints
-      : task.description
-      ? task.description
-          .split(/\n+/)
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => ({ label: 'Details', text: line }))
-      : [];
+  const keyPoints = getDisplayKeyPoints(task);
 
   return (
     <div

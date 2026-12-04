@@ -16,15 +16,6 @@ const HEADER_LINE_RE =
 const QUOTED_REPLY_START_RE = /^on\s+.+wrote:\s*$/i;
 const FORWARDED_MARKER_RE = /^-{4,}\s*forwarded message\s*-{4,}$/i;
 
-/**
- * Normalize line endings, strip unsafe control characters, and split into clean paragraphs.
- * @param {string} rawBody
- * @returns {{
- *   paragraphs: Array<{ text: string, sentences: string[] }>,
- *   headerSubject: string,
- *   headerSender: string
- * }}
- */
 export function parseEmailStructure(rawBody) {
   if (!rawBody || typeof rawBody !== 'string') {
     return { paragraphs: [], headerSubject: '', headerSender: '' };
@@ -126,12 +117,8 @@ export function parseEmailStructure(rawBody) {
   return { paragraphs, headerSubject, headerSender };
 }
 
-/**
- * Segment a paragraph into sentences while preserving common abbreviations and date decimals.
- * @param {string} text
- * @returns {string[]}
- */
-export function segmentSentences(text) {
+// Split paragraph into sentences while protecting abbreviations (Prof., Dr.) and decimals.
+function segmentSentences(text) {
   if (!text) return [];
 
   // Protect common abbreviations (e.g., Prof., Dr., Mr., Mrs., Ms., Dept., No., e.g., i.e., vs.)
